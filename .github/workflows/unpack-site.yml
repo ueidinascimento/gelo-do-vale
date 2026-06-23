@@ -3,7 +3,7 @@ name: Unpack site
 on:
   push:
     paths:
-      - site-source.zip.b64
+      - 'site-source.zip.b64.part-*'
       - .github/workflows/unpack-site.yml
 
 permissions:
@@ -16,15 +16,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unpack source
         run: |
+          cat site-source.zip.b64.part-* > site-source.zip.b64
           base64 -d site-source.zip.b64 > site-source.zip
           find . -mindepth 1 -maxdepth 1 \
             ! -name .git \
             ! -name .github \
             ! -name site-source.zip \
             ! -name site-source.zip.b64 \
+            ! -name 'site-source.zip.b64.part-*' \
             -exec rm -rf {} +
           unzip -o site-source.zip
-          rm site-source.zip site-source.zip.b64
+          rm site-source.zip site-source.zip.b64 site-source.zip.b64.part-*
       - name: Commit unpacked site
         run: |
           git config user.name "github-actions[bot]"
